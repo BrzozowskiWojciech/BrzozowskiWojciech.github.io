@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+
+for page in index.html privacy.html; do
+  if [[ ! -s "$page" ]]; then
+    echo "pre-commit: missing or empty $page" >&2
+    exit 1
+  fi
+done
+
+if ! grep -q "drive.file" privacy.html; then
+  echo "pre-commit: privacy.html must document the Google Drive drive.file scope" >&2
+  exit 1
+fi
+
+if command -v tidy >/dev/null 2>&1; then
+  tidy -q -e index.html privacy.html
+else
+  echo "pre-commit: warning: tidy not found on PATH; skipping strict HTML Tidy check locally (enforced in CI)" >&2
+fi

@@ -1,0 +1,29 @@
+name: HTML & Live Privacy Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install HTML Tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tidy
+
+      - name: Validate HTML pages
+        run: tidy -q -e index.html privacy.html
+
+      - name: Verify live privacy policy endpoint
+        if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          curl -fsSL https://brzozowskiwojciech.github.io/privacy.html | grep -q 'drive.file'
