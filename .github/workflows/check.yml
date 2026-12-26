@@ -15,6 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check static pages and privacy disclosures
+        run: |
+          python3 .github/check.py
+          python3 -B .github/test_check.py
+
       - name: Install HTML Tidy
         run: |
           sudo apt-get update
@@ -26,4 +31,5 @@ jobs:
       - name: Verify live privacy policy endpoint
         if: github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          curl -fsSL https://brzozowskiwojciech.github.io/privacy.html | grep -q 'drive.file'
+          curl -fsSL --max-time 30 https://brzozowskiwojciech.github.io/privacy.html -o "$RUNNER_TEMP/privacy.html"
+          python3 .github/check.py "$RUNNER_TEMP/privacy.html"
